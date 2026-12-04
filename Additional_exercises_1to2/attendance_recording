@@ -1,0 +1,158 @@
+# ==================================================
+# Additional Exercise 2: Attendance Recording System
+
+import sqlite3
+
+conn = sqlite3.connect("attendance.db")
+cursor = conn.cursor()
+
+# --------------------------
+# Tables
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS students (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL
+)
+""")
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS attendance (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    student_id INTEGER,
+
+    attendance_date DATE,
+
+    status TEXT,
+
+    FOREIGN KEY(student_id)
+        REFERENCES students(id)
+)
+""")
+
+conn.commit()
+
+# --------------------------
+# Sample Students
+
+students = [
+    ("Ayden Bautista",),
+    ("Victor Wembanyama",),
+    ("Sabrina Carpenter",)
+]
+
+cursor.executemany(
+    """
+    INSERT OR IGNORE INTO students
+    (full_name)
+    VALUES (?)
+    """,
+    students
+)
+
+conn.commit()
+
+# --------------------------
+# Input Attendance
+
+student_name = input(
+    "Student Name: "
+)
+
+attendance_date = input(
+    "Date (YYYY-MM-DD): "
+)
+
+attendance_status = input(
+    "Status (Present/Absent): "
+)
+
+# Find student id
+
+cursor.execute(
+    """
+    SELECT id
+    FROM students
+    WHERE full_name = ?
+    """,
+    (student_name,)
+)
+
+result = cursor.fetchone()
+
+if result:
+
+    student_id = result[0]
+
+    cursor.execute(
+        """
+        INSERT INTO attendance
+        (student_id,
+         attendance_date,
+         status)
+
+        VALUES (?,?,?)
+        """,
+        (
+            student_id,
+            attendance_date,
+            attendance_status
+        )
+    )
+
+    conn.commit()
+
+    print(
+        "\nAttendance recorded."
+    )
+
+# --------------------------
+# Filter by Student
+
+print("\nATTENDANCE BY STUDENT")
+
+cursor.execute(
+    """
+    SELECT s.full_name,
+           a.attendance_date,
+           a.status
+
+    FROM attendance a
+
+    JOIN students s
+    ON a.student_id = s.id
+
+    WHERE s.full_name = ?
+    """,
+    (student_name,)
+)
+
+for row in cursor.fetchall():
+    print(row)
+
+# --------------------------
+# Filter by Date
+
+print("\nATTENDANCE BY DATE")
+
+cursor.execute(
+    """
+    SELECT s.full_name,
+           a.status
+
+    FROM attendance a
+
+    JOIN students s
+    ON a.student_id = s.id
+
+    WHERE DATE(a.attendance_date)
+    = DATE(?)
+    """,
+    (attendance_date,)
+)
+
+for row in cursor.fetchall():
+    print(row)
+
+conn.close()

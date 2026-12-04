@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            width: 600px;
+            margin: 40px auto;
+        }
+
+        img {
+            width: 200px;
+            border-radius: 10px;
+        }
+
+        .flash {
+            color: green;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Profile Management System</h1>
+
+    {% with messages =
+    get_flashed_messages(with_categories=true)
+    %}
+        {% for category, message in messages %}
+            <p class="flash">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        {{ form.hidden_tag() }}
+
+        <p>
+            {{ form.display_name.label }}
+            <br>
+            {{ form.display_name(size=40) }}
+        </p>
+
+        <p>
+            {{ form.image.label }}
+            <br>
+            {{ form.image() }}
+        </p>
+
+        <p>
+            {{ form.submit() }}
+        </p>
+
+    </form>
+
+    {% if profile %}
+
+        <hr>
+
+        <h2>PROFILE</h2>
+
+        <p>
+            <strong>Display Name:</strong>
+            {{ profile.display_name }}
+        </p>
+
+        <p>
+            <strong>Profile Picture:</strong>
+        </p>
+
+        <img
+            src="{{ url_for(
+                'static',
+                filename='uploads/' +
+                profile.image_filename
+            ) }}"
+            alt="Profile Image"
+        >
+
+    {% endif %}
+
+</body>
+</html>

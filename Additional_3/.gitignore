@@ -1,0 +1,46 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# Flask instance files
+instance/
+
+# Database files
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# Uploaded files
+static/uploads/*
+
+# Keep the uploads folder
+!static/uploads/.gitkeep
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
